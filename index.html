@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#514768;background:linear-gradient(135deg,#fff0f8,#eee5ff,#e5f7ff)}
+main{max-width:700px;margin:auto;padding:20px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:25px}
+.logo{background:linear-gradient(135deg,#f4b4dc,#b9a5f3,#9edcf2);color:white;padding:15px 20px;border-radius:18px;font-size:25px;font-weight:bold}
+h1{letter-spacing:3px;margin:0}
+header p{margin:5px 0;color:#9585aa}
+.panel{background:#ffffffd9;padding:22px;border-radius:25px;box-shadow:0 8px 30px #bba9d633}
+.welcome{text-align:center}
+#chat{height:48vh;min-height:250px;overflow:auto}
+.msg{padding:13px;margin:10px 0;border-radius:17px;max-width:88%;white-space:pre-wrap;line-height:1.5}
+.user{margin-left:auto;background:#f5d9ef}
+.bot{background:white;border:1px solid #eee5fa}
+.composer{display:flex;gap:8px;margin-top:15px}
+textarea{flex:1;border:1px solid #e4d8f2;border-radius:15px;padding:13px;font-size:15px}
+button{border:0;border-radius:15px;padding:12px;background:linear-gradient(120deg,#eaa9d4,#b5a1ef,#9ed8ef);color:white;font-weight:bold}
+#status{text-align:center;font-size:12px;color:#9585aa}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">A</div>
+<div><h1>AURA AI</h1><p>Sənin ağıllı köməkçin ✨</p></div>
+</header>
+<section class="panel">
+<div class="welcome">
+<h2>Salam! 💗</h2>
+<p>Mən AURA AI-yəm. Sənə necə kömək edə bilərəm?</p>
+</div>
+<div id="chat"><div class="msg bot">Salam! Mənə sualını verə bilərsən. ✨</div></div>
+<p id="status"></p>
+<div class="composer">
+<textarea id="prompt" placeholder="Mesajını yaz..." rows="2"></textarea>
+<button id="send">Göndər</button>
+</div>
+</section>
+</main>
+<script>
+const WORKER_URL="WORKER_URL_BURAYA";
+const chat=document.getElementById("chat");
+const input=document.getElementById("prompt");
+const send=document.getElementById("send");
+const status=document.getElementById("status");
+
+function add(text,type){
+ const d=document.createElement("div");
+ d.className="msg "+type;
+ d.textContent=text;
+ chat.appendChild(d);
+ chat.scrollTop=chat.scrollHeight;
+ return d;
+}
+
+async function ask(){
+ const q=input.value.trim();
+ if(!q||send.disabled)return;
+ if(WORKER_URL==="WORKER_URL_BURAYA"){
+  status.textContent="AI serveri hələ qoşulmayıb.";
+  return;
+ }
+ add(q,"user");
+ input.value="";
+ send.disabled=true;
+ status.textContent="AURA cavab hazırlayır...";
+ const answer=add("Bir az gözlə...","bot");
+ try{
+  const r=await fetch(WORKER_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q})
+  });
+  const data=await r.json();
+  if(!r.ok)throw Error(data.error||"Xəta baş verdi");
+  answer.textContent=data.reply;
+  status.textContent="";
+ }catch(e){
+  answer.textContent="Bağlantı alınmadı. Server ayarlarını yoxla.";
+  status.textContent=e.message;
+ }
+ send.disabled=false;
+}
+send.onclick=ask;
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask();}
+});
+</script>
+</body>
+  </html>
